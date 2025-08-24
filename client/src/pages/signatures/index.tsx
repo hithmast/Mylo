@@ -101,6 +101,7 @@ export default function Signatures() {
       const res = await apiRequest("POST", "/api/signatures", {
         ...data,
         userId: user?.id,
+        organizationId: user?.organizationId, 
       });
       return await res.json();
     },
@@ -277,7 +278,7 @@ export default function Signatures() {
     }
   ];
   
-  const displaySignatures = signatures?.length > 0 ? signatures : demoSignatures;
+  const displaySignatures = (signatures ?? []).length > 0 ? signatures ?? [] : demoSignatures;
   
   return (
     <div className="container mx-auto py-8">

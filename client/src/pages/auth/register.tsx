@@ -24,8 +24,13 @@ export default function Register() {
   const [error, setError] = useState("");
   
   // Fetch organizations for the dropdown
-  const { data: organizations } = useQuery({
+  const { data: organizations, isLoading: orgLoading, error: orgError } = useQuery({
     queryKey: ["/api/organizations"],
+    queryFn: async () => {
+      const res = await fetch("/api/organizations");
+      if (!res.ok) throw new Error("Failed to fetch organizations");
+      return await res.json();
+    },
   });
   
   // Set the first organization as default if available
@@ -175,24 +180,37 @@ export default function Register() {
               
               <div className="space-y-2">
                 <Label htmlFor="organization">Organization</Label>
-                <Select
-                  value={formData.organizationId}
-                  onValueChange={handleSelectChange}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select an organization" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {organizations?.map((org: any) => (
-                      <SelectItem key={org.id} value={org.id.toString()}>
-                        {org.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                {orgLoading ? (
+                  <div className="text-sm text-muted-foreground">Loading organizations...</div>
+                ) : orgError ? (
+                  <div className="text-sm text-destructive font-semibold border border-destructive rounded p-2 bg-destructive/10">
+                    Failed to load organizations. Please try again later.
+                  </div>
+                ) : (
+                  <Select
+                    value={formData.organizationId}
+                    onValueChange={handleSelectChange}
+                    disabled={!organizations || organizations.length === 0}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select an organization" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {organizations?.map((org: any) => (
+                        <SelectItem key={org.id} value={org.id.toString()}>
+                          {org.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
               </div>
               
-              <Button type="submit" className="w-full" disabled={isLoading}>
+              <Button 
+                type="submit" 
+                className="w-full" 
+                disabled={isLoading || !!orgError}
+              >
                 {isLoading ? "Creating account..." : "Create Account"}
               </Button>
             </form>
